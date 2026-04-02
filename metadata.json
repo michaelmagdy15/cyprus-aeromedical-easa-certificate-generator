@@ -1,0 +1,5 @@
+{
+  "name": "CYPRUS AEROMEDICAL EASA CERTIFICATE GENERATOR",
+  "description": "A tool for Aviation Medical Examiners to generate, auto-calculate, and print EASA Pilot Medical Certificates.",
+  "requestFramePermissions": []
+}

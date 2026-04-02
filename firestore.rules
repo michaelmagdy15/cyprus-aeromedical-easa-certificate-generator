@@ -1,0 +1,117 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: certificates
+    // Document ID: auto-generated
+    // Fields:
+    //   - uid: string (required, immutable) - ID of the user who created it
+    //   - createdAt: number (required, immutable)
+    //   - updatedAt: number (required)
+    //   - country, department, authority, ameName, ameId, ameCentre, ameEmail: string (optional, size < 200)
+    //   - certNumber, firstName, lastName, dob, nationality, dateOfIssue, limitations, operationalRemark: string (optional, size < 200)
+    //   - expClass1, expClass1Single, expClass2, expLapl: string (optional, size < 100)
+    //   - lastMedExam, lastEcg, lastAudio, lastOphth, lastOther: string (optional, size < 100)
+    //   - nextMedExam1, nextMedExam2, nextMedExamLapl: string (optional, size < 100)
+    //   - nextEcg1, nextEcg2, nextEcgLapl: string (optional, size < 100)
+    //   - nextAudio1, nextAudio2, nextAudioLapl: string (optional, size < 100)
+    //   - nextOphth1, nextOphth2, nextOphthLapl: string (optional, size < 100)
+    //   - nextOther1, nextOther2, nextOtherLapl: string (optional, size < 100)
+    //   - logoUrl: string (optional, size < 500000) // Base64 images can be large
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+    
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid;
+    }
+    
+    function uidNotModified() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == resource.data.uid;
+    }
+    
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+    
+    function isValidOptionalString(field, maxLen) {
+      return !(field in request.resource.data) || 
+             (request.resource.data[field] is string && request.resource.data[field].size() <= maxLen);
+    }
+
+    function isValidCertificate(data) {
+      return hasRequiredFields(['uid', 'createdAt', 'updatedAt']) &&
+             data.uid is string && data.uid.size() > 0 && data.uid.size() < 100 &&
+             data.createdAt is number &&
+             data.updatedAt is number &&
+             isValidOptionalString('country', 200) &&
+             isValidOptionalString('department', 200) &&
+             isValidOptionalString('authority', 200) &&
+             isValidOptionalString('ameName', 200) &&
+             isValidOptionalString('ameId', 200) &&
+             isValidOptionalString('ameCentre', 200) &&
+             isValidOptionalString('ameEmail', 200) &&
+             isValidOptionalString('certNumber', 200) &&
+             isValidOptionalString('firstName', 200) &&
+             isValidOptionalString('lastName', 200) &&
+             isValidOptionalString('dob', 100) &&
+             isValidOptionalString('nationality', 200) &&
+             isValidOptionalString('dateOfIssue', 100) &&
+             isValidOptionalString('limitations', 500) &&
+             isValidOptionalString('operationalRemark', 1000) &&
+             isValidOptionalString('expClass1', 100) &&
+             isValidOptionalString('expClass1Single', 100) &&
+             isValidOptionalString('expClass2', 100) &&
+             isValidOptionalString('expLapl', 100) &&
+             isValidOptionalString('lastMedExam', 100) &&
+             isValidOptionalString('lastEcg', 100) &&
+             isValidOptionalString('lastAudio', 100) &&
+             isValidOptionalString('lastOphth', 100) &&
+             isValidOptionalString('lastOther', 100) &&
+             isValidOptionalString('nextMedExam1', 100) &&
+             isValidOptionalString('nextMedExam2', 100) &&
+             isValidOptionalString('nextMedExamLapl', 100) &&
+             isValidOptionalString('nextEcg1', 100) &&
+             isValidOptionalString('nextEcg2', 100) &&
+             isValidOptionalString('nextEcgLapl', 100) &&
+             isValidOptionalString('nextAudio1', 100) &&
+             isValidOptionalString('nextAudio2', 100) &&
+             isValidOptionalString('nextAudioLapl', 100) &&
+             isValidOptionalString('nextOphth1', 100) &&
+             isValidOptionalString('nextOphth2', 100) &&
+             isValidOptionalString('nextOphthLapl', 100) &&
+             isValidOptionalString('nextOther1', 100) &&
+             isValidOptionalString('nextOther2', 100) &&
+             isValidOptionalString('nextOtherLapl', 100) &&
+             isValidOptionalString('logoUrl', 500000); // 500kb max for base64 logo
+    }
+
+    match /certificates/{certificateId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && 
+                       isValidCertificate(request.resource.data) && 
+                       uidUnchanged();
+      allow update: if isDocOwner() && 
+                       isValidCertificate(request.resource.data) && 
+                       uidNotModified() &&
+                       request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isDocOwner();
+    }
+  }
+}

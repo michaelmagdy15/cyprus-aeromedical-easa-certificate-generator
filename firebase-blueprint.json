@@ -1,0 +1,61 @@
+{
+  "entities": {
+    "Certificate": {
+      "title": "Certificate",
+      "description": "A medical certificate draft or saved record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The user ID of the doctor/AME who created it." },
+        "country": { "type": "string" },
+        "department": { "type": "string" },
+        "authority": { "type": "string" },
+        "ameName": { "type": "string" },
+        "ameId": { "type": "string" },
+        "ameCentre": { "type": "string" },
+        "ameEmail": { "type": "string" },
+        "certNumber": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "dob": { "type": "string" },
+        "nationality": { "type": "string" },
+        "dateOfIssue": { "type": "string" },
+        "limitations": { "type": "string" },
+        "operationalRemark": { "type": "string" },
+        "expClass1": { "type": "string" },
+        "expClass1Single": { "type": "string" },
+        "expClass2": { "type": "string" },
+        "expLapl": { "type": "string" },
+        "lastMedExam": { "type": "string" },
+        "lastEcg": { "type": "string" },
+        "lastAudio": { "type": "string" },
+        "lastOphth": { "type": "string" },
+        "lastOther": { "type": "string" },
+        "nextMedExam1": { "type": "string" },
+        "nextMedExam2": { "type": "string" },
+        "nextMedExamLapl": { "type": "string" },
+        "nextEcg1": { "type": "string" },
+        "nextEcg2": { "type": "string" },
+        "nextEcgLapl": { "type": "string" },
+        "nextAudio1": { "type": "string" },
+        "nextAudio2": { "type": "string" },
+        "nextAudioLapl": { "type": "string" },
+        "nextOphth1": { "type": "string" },
+        "nextOphth2": { "type": "string" },
+        "nextOphthLapl": { "type": "string" },
+        "nextOther1": { "type": "string" },
+        "nextOther2": { "type": "string" },
+        "nextOtherLapl": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["uid", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "certificates/{certificateId}": {
+      "schema": { "$ref": "#/entities/Certificate" },
+      "description": "User's saved certificates"
+    }
+  }
+}
